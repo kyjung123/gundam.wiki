@@ -67,6 +67,8 @@ make to_gundam
 
 ### 2. GUNDAM 1.9
 
+> **GUNDAM 2.3.0 or later:** no patch is needed. Skip this step and see [Newer GUNDAM versions](#newer-gundam-versions-externalconstraints).
+
 The x⁴ term is not part of GUNDAM 1.9. We added it as a new parameter option, `lowSideQuarticPenalty`.
 
 - **Branch:** [`ICARUSNuMIXSec/1.9.0_Main_lowSideQuarticPenalty`](https://github.com/kyjung123/gundam/tree/ICARUSNuMIXSec/1.9.0_Main_lowSideQuarticPenalty) in `kyjung123/gundam`
@@ -120,6 +122,48 @@ For each of the four dials, add `lowSideQuarticPenalty` and set `useMirrorDial` 
 
 With these edges, `useMirrorDial: true` folds the response back at x = -1 and x = +1. With `false`, the response continues beyond ±1 (GUNDAM extrapolates by default), so it also changes for x > 1. This option is not what made the response symmetric around x = 0; that came from the converter. The two edge lines are ignored when `useMirrorDial` is `false`.
 
+## Newer GUNDAM versions: `externalConstraints`
+
+GUNDAM 2.3.0 and later can add the same x⁴ penalty from the config alone, with [`externalConstraints`](https://github.com/gundam-organization/gundam/blob/2.3.1/docs/configuration/LikelihoodInterface.md#externalconstraints). The converter change (step 1) and `useMirrorDial: false` (step 3) are still needed. Leave out `lowSideQuarticPenalty`, which only exists in our 1.9 branch.
+
+Each constraint adds `((formula - mean) / stdDev)²` to the penalty, on top of the usual prior. To get k x⁴ for x < 0 only:
+
+| Setting | Value | Why |
+|---|---|---|
+| `formula` | `([dial] < 0) * [dial]^2` | x² for x < 0, and 0 for x ≥ 0 |
+| `mean` | 0 | |
+| `stdDev` | 1 / √k | k = 100 gives 0.1 |
+
+The added term is then (x² / 0.1)² = 100 x⁴ for x < 0.
+
+Add one entry per dial under `likelihoodInterfaceConfig`:
+
+```yaml
+fitterEngineConfig:
+  likelihoodInterfaceConfig:
+    externalConstraints:
+      isEnabled: true               # off by default
+      constraintsList:
+        - name: "Theta_Delta2Npi_lowSide"
+          parameters:
+            - name: dial            # name used in the formula
+              parameterSetName: "Cross section Systematics"
+              parameterName: "Theta_Delta2Npi"
+          formula: "([dial] < 0) * [dial]^2"
+          type:
+            name: gaussian
+            mean: 0
+            stdDev: 0.1             # 1 / sqrt(k), so k = 100
+        # repeat for VecFFCCQEshape, DecayAngMEC and ThetaDelta2NRad,
+        # each with its own name
+```
+
+- `parameterSetName` and `parameterName` must match your own config.
+- The formula uses the parameter value itself. It assumes prior = 0 and σ = 1, as for these dials. Otherwise use `([dial] - prior) / sigma` in place of `[dial]`, with your numbers.
+- Unlike `lowSideQuarticPenalty`, the constraint also stays active for fixed parameters.
+
+We checked this config for all four dials with the GUNDAM 2.3.1 code: the added penalty is 100 x⁴ for x < 0 and 0 for x ≥ 0. We have not run a full fit with it yet.
+
 ## How to check it
 
 **Input file.** Print a few events. The weights at -x and +x should add up to 2, unless the negative side was set to 0:
@@ -138,7 +182,7 @@ for ev in t:
         if shown == 5: break
 ```
 
-**Fit log.** There should be one line like this for each of the four dials:
+**Fit log (1.9 branch).** There should be one line like this for each of the four dials:
 
 ```
 Cross section Systematics/#50_Theta_Delta2Npi: one-sided quartic penalty below the prior, k = 100
@@ -155,7 +199,8 @@ Cross section Systematics/#50_Theta_Delta2Npi: one-sided quartic penalty below t
 |---|---|
 | Old input file + new config | The response is still symmetric around x = 0 |
 | New input file + old config | Opposite response, but no x⁴ penalty, and the response still folds back at x = ±1 |
-| New config + GUNDAM without the patch | `lowSideQuarticPenalty` has no effect; only x² is used |
+| `lowSideQuarticPenalty` in a GUNDAM version without our patch | It has no effect; only x² is used |
+| `externalConstraints` in GUNDAM older than 2.3.0 | It has no effect; only x² is used |
 
 ## Limitations
 
