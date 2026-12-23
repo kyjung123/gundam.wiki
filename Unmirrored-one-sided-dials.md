@@ -103,7 +103,24 @@ for( const auto& par : parSet_.getParameterList() ){
 
 ### 3. GUNDAM config
 
-For each of the four dials, add `lowSideQuarticPenalty` and set `useMirrorDial` to `false`:
+The dial settings are in the **GENIE dial definition file**. In our setup, the fitter config reaches it like this (paths are relative to `$GUNDAM_CONFIG_DIR`, and your file names may differ):
+
+```
+config_Fitter.yaml
+├─ parameterSetList: Configs_ParameterSetList/parameterSetList_PionAngle_PionKE.yaml
+│    └─ Configs_ParameterSet/GENIEDials/parameterSet_GENIEDials_kyjung.yaml
+│         └─ parameterDefinitions: Configs_ParameterSet/GENIEDials/GENIEDialsDef_kyjung.yaml
+└─ dataSetList: your dataset list yaml
+```
+
+| File | What to change |
+|---|---|
+| `GENIEDialsDef_kyjung.yaml` | the four dials, as shown below |
+| dataset list yaml | the input file path: use the new `to_gundam` output from step 1 |
+
+To keep the mirrored setup as well, copy `GENIEDialsDef_kyjung.yaml` to a new name and edit the copy. Then also copy the two files above it (`parameterSet_GENIEDials_kyjung.yaml` and the parameter set list), and make each file, starting from `config_Fitter.yaml`, point to the next copy.
+
+In `GENIEDialsDef_kyjung.yaml`, add `lowSideQuarticPenalty` and set `useMirrorDial` to `false` for each of the four dials:
 
 ```yaml
 - parameterName: "Theta_Delta2Npi"
@@ -136,7 +153,7 @@ Each constraint adds `((formula - mean) / stdDev)²` to the penalty, on top of t
 
 The added term is then (x² / 0.1)² = 100 x⁴ for x < 0.
 
-Add one entry per dial under `likelihoodInterfaceConfig`:
+Add one entry per dial under `likelihoodInterfaceConfig` in the fitter config (`config_Fitter.yaml`), not in the dial definition file:
 
 ```yaml
 fitterEngineConfig:
