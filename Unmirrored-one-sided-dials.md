@@ -72,11 +72,11 @@ make to_gundam
 The x⁴ term is not part of GUNDAM 1.9. We added it as a new parameter option, `lowSideQuarticPenalty`.
 
 - **Branch:** [`ICARUSNuMIXSec/1.9.0_Main_lowSideQuarticPenalty`](https://github.com/kyjung123/gundam/tree/ICARUSNuMIXSec/1.9.0_Main_lowSideQuarticPenalty) in `kyjung123/gundam`
-- **Commit:** [`ef4c044f`](https://github.com/kyjung123/gundam/commit/ef4c044fc210457cda3a0c5d32017e9fa7980698)
+- **Penalty commit:** [`ef4c044f`](https://github.com/kyjung123/gundam/commit/ef4c044fc210457cda3a0c5d32017e9fa7980698)
 
-The branch is [`ICARUSNuMIXSec/1.9.0_Main`](https://github.com/jedori0228/gundam/tree/ICARUSNuMIXSec/1.9.0_Main) of `jedori0228/gundam` (at `b133996e`) plus this one commit. See the [full comparison](https://github.com/jedori0228/gundam/compare/ICARUSNuMIXSec/1.9.0_Main...kyjung123:gundam:ICARUSNuMIXSec/1.9.0_Main_lowSideQuarticPenalty).
+The branch is [`ICARUSNuMIXSec/1.9.0_Main`](https://github.com/jedori0228/gundam/tree/ICARUSNuMIXSec/1.9.0_Main) of `jedori0228/gundam` (at `b133996e`) plus two commits: the penalty, and [`2d61af59`](https://github.com/kyjung123/gundam/commit/2d61af59b7fdb468de7e3b1789765fa7868bbd6b), a small `gundamCalcXsec` fix that is not related to the penalty. It makes all samples share the same normalization throw in each toy, as in [PR #1030](https://github.com/gundam-organization/gundam/pull/1030). See the [full comparison](https://github.com/jedori0228/gundam/compare/ICARUSNuMIXSec/1.9.0_Main...kyjung123:gundam:ICARUSNuMIXSec/1.9.0_Main_lowSideQuarticPenalty).
 
-To add it to an existing GUNDAM 1.9 checkout, then rebuild:
+To add only the penalty to an existing GUNDAM 1.9 checkout, then rebuild:
 
 ```bash
 git fetch https://github.com/kyjung123/gundam.git ICARUSNuMIXSec/1.9.0_Main_lowSideQuarticPenalty
